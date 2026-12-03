@@ -1,0 +1,30 @@
+{
+  "width": 1000,
+  "height": 1000,
+  "band_order": [
+    "B2",
+    "B3",
+    "B4",
+    "B5",
+    "B6",
+    "B7",
+    "B8",
+    "B8A",
+    "B11",
+    "B12"
+  ],
+  "dtype": "float32 little-endian band-major",
+  "nodata": "NaN",
+  "resolution_m": [
+    20.0,
+    20.0
+  ],
+  "bounds_m": [
+    663900.0,
+    3539500.0,
+    683900.0,
+    3559500.0
+  ],
+  "crs": "EPSG:32650",
+  "period": "2026-06-01 to 2026-08-31; SCL-cloud-masked per-pixel median"
+}
