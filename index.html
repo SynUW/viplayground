@@ -6,7 +6,7 @@
   <meta name="description" content="使用南京信息工程大学周边 Sentinel-2 影像计算植被指数与自定义波段公式">
   <title>Sentinel-2 植被指数计算器</title>
   <link rel="stylesheet" href="simple.css">
-  <script src="calculator.js?v=zijinshan" defer></script>
+  <script src="calculator.js?v=zijinshan-stretch" defer></script>
 </head>
 <body>
   <header class="site-header"><div class="wrap"><h1>Sentinel-2 植被指数计算器</h1></div></header>
@@ -45,7 +45,7 @@
           <div class="view-choice" role="group" aria-label="RGB 影像来源"><label><input type="radio" name="rgbSource" value="observed" checked> 输入影像</label><label><input type="radio" name="rgbSource" value="scenario"> 大气与植被情景</label></div>
           <div class="rgb-presets" role="group" aria-label="常用波段组合"><button type="button" data-rgb="B4,B3,B2" class="active">真彩色 B4/B3/B2</button><button type="button" data-rgb="B8,B4,B3">假彩色 B8/B4/B3</button><button type="button" data-rgb="B11,B8,B4">SWIR B11/B8/B4</button></div>
           <div class="rgb-selectors"><label>红色通道<select id="redBand"></select></label><label>绿色通道<select id="greenBand"></select></label><label>蓝色通道<select id="blueBand"></select></label></div>
-          <div class="stretch-controls"><label for="stretchLow">拉伸下限 <output id="stretchLowOut">2%</output></label><input type="range" id="stretchLow" min="0" max="20" step="1" value="2"><label for="stretchHigh">拉伸上限 <output id="stretchHighOut">98%</output></label><input type="range" id="stretchHigh" min="80" max="100" step="1" value="98"></div>
+          <div class="stretch-controls"><label for="stretchLow">拉伸下限 <output id="stretchLowOut">0%</output></label><input type="range" id="stretchLow" min="0" max="20" step="1" value="0"><label for="stretchHigh">拉伸上限 <output id="stretchHighOut">99%</output></label><input type="range" id="stretchHigh" min="80" max="100" step="1" value="99"></div>
           <p class="hint">两种影像共用输入影像的拉伸范围，便于观察变化。水汽对真彩色可能很弱，可选 SWIR 组合观察。超出范围的值截断。</p>
         </div>
         <div class="map-box"><canvas id="map" width="500" height="500" role="img" aria-label="植被指数地图"></canvas></div>

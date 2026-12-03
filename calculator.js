@@ -497,6 +497,8 @@ async function loadDataset() {
     $('#map').width = meta.width;
     $('#map').height = meta.height;
     $('#sourceName').textContent = dataset.name;
+    $('#stretchLow').value = $('#areaSelect').value === 'zijin' ? 0 : 2;
+    $('#stretchHigh').value = $('#areaSelect').value === 'zijin' ? 99 : 98;
     vegetation = new Uint8Array(size);
     for (let i=0; i<size; i++) {
       const n=bandData.B8[i], r=bandData.B4[i];
