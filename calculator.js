@@ -12,6 +12,10 @@ const PRESETS = {
 };
 const ATMOSPHERIC_PRESETS = ['NDVI','EVI','ARVI','AFRI'];
 const BANDS = ['B2','B3','B4','B5','B6','B7','B8','B8A','B11','B12'];
+const DATASETS = {
+  zijin: { meta:'assets/zijin-bands.json', binary:'assets/zijin-bands-f32.bin', name:'Zijinshan_Sentinel2_2026_JunAug_20km_median.tif' },
+  nuist: { meta:'assets/bands.json', binary:'assets/bands-f32.bin', name:'NUIST_Sentinel2_Reflectance.tif' },
+};
 const GROWTH = { B2:-.004,B3:-.006,B4:-.030,B5:-.012,B6:.035,B7:.055,B8:.070,B8A:.068,B11:-.047,B12:-.040 };
 const LATE = { B4:.012,B5:.009,B11:.015,B12:.012 };
 
@@ -21,6 +25,7 @@ let displayMode = 'index';
 const sortedBandCache = {};
 let scenarioState = { aod:0, water:0, growth:0, late:false, optics:{}, baselineOptics:{} };
 let updateTimer;
+let datasetRequest = 0;
 const $ = selector => document.querySelector(selector);
 
 function setMessage(message, error=false) {
@@ -399,6 +404,7 @@ function calculateFormula() {
 }
 
 function initControls() {
+  $('#areaSelect').addEventListener('change', loadDataset);
   for (const [name, expression] of Object.entries(PRESETS)) {
     const button = document.createElement('button');
     button.type = 'button'; button.textContent = name;
@@ -462,22 +468,42 @@ function initControls() {
 async function load() {
   initControls();
   try {
-    const [metaResponse, binaryResponse, lutResponse] = await Promise.all([fetch('assets/bands.json'),fetch('assets/bands-f32.bin'),fetch('assets/atmosphere-6s.json')]);
-    if (!metaResponse.ok || !binaryResponse.ok || !lutResponse.ok) throw new Error('影像或大气模型读取失败');
-    meta = await metaResponse.json();
+    const lutResponse = await fetch('assets/atmosphere-6s.json');
+    if (!lutResponse.ok) throw new Error('大气模型读取失败');
     atmosphereLut = await lutResponse.json();
     if (atmosphereLut.bands.join(',') !== BANDS.join(',')) throw new Error('大气模型波段与影像不一致');
+    await loadDataset();
+  } catch (error) { setMessage(error.message, true); }
+}
+
+async function loadDataset() {
+  if (!atmosphereLut) return;
+  const request = ++datasetRequest;
+  const dataset = DATASETS[$('#areaSelect').value];
+  setMessage('正在读取影像数据…');
+  try {
+    const [metaResponse, binaryResponse] = await Promise.all([fetch(dataset.meta),fetch(dataset.binary)]);
+    if (!metaResponse.ok || !binaryResponse.ok) throw new Error('影像读取失败');
+    const nextMeta = await metaResponse.json();
     const buffer = await binaryResponse.arrayBuffer();
-    const size = meta.width*meta.height;
-    if (buffer.byteLength !== size*meta.band_order.length*4) throw new Error('波段文件大小与元数据不一致');
+    if (request !== datasetRequest) return;
+    if (nextMeta.band_order.join(',') !== BANDS.join(',')) throw new Error('影像波段不完整');
+    const size = nextMeta.width*nextMeta.height;
+    if (buffer.byteLength !== size*nextMeta.band_order.length*4) throw new Error('波段文件大小与元数据不一致');
+    meta = nextMeta;
     bandData = {};
     meta.band_order.forEach((name,i) => { bandData[name] = new Float32Array(buffer,i*size*4,size); });
+    for (const name of Object.keys(sortedBandCache)) delete sortedBandCache[name];
+    $('#map').width = meta.width;
+    $('#map').height = meta.height;
+    $('#sourceName').textContent = dataset.name;
     vegetation = new Uint8Array(size);
     for (let i=0; i<size; i++) {
       const n=bandData.B8[i], r=bandData.B4[i];
       vegetation[i] = Number.isFinite(n) && Number.isFinite(r) && n+r>1e-8 && (n-r)/(n+r)>.35 ? 1 : 0;
     }
     calculateFormula();
-  } catch (error) { setMessage(error.message, true); }
+    if (request === 1) showDisplayMode('rgb');
+  } catch (error) { if (request === datasetRequest) setMessage(error.message, true); }
 }
 load();

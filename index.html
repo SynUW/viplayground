@@ -6,13 +6,15 @@
   <meta name="description" content="使用南京信息工程大学周边 Sentinel-2 影像计算植被指数与自定义波段公式">
   <title>Sentinel-2 植被指数计算器</title>
   <link rel="stylesheet" href="simple.css">
-  <script src="calculator.js?v=baseline-zero" defer></script>
+  <script src="calculator.js?v=zijinshan" defer></script>
 </head>
 <body>
   <header class="site-header"><div class="wrap"><h1>Sentinel-2 植被指数计算器</h1></div></header>
   <main class="wrap">
     <div class="layout">
       <section class="panel controls" aria-labelledby="compute-title">
+        <label class="field-label" for="areaSelect">影像区域</label>
+        <select id="areaSelect"><option value="zijin">紫金山</option><option value="nuist">南京信息工程大学周边</option></select>
         <h2 id="compute-title">计算公式</h2>
         <p class="hint">选择常用指数，或直接输入任意由可用波段组成的公式。</p>
         <div class="presets" id="presets" aria-label="常用指数"></div>
@@ -46,7 +48,7 @@
           <div class="stretch-controls"><label for="stretchLow">拉伸下限 <output id="stretchLowOut">2%</output></label><input type="range" id="stretchLow" min="0" max="20" step="1" value="2"><label for="stretchHigh">拉伸上限 <output id="stretchHighOut">98%</output></label><input type="range" id="stretchHigh" min="80" max="100" step="1" value="98"></div>
           <p class="hint">两种影像共用输入影像的拉伸范围，便于观察变化。水汽对真彩色可能很弱，可选 SWIR 组合观察。超出范围的值截断。</p>
         </div>
-        <div class="map-box"><canvas id="map" width="501" height="501" role="img" aria-label="植被指数地图"></canvas><span class="north">N ↑</span></div>
+        <div class="map-box"><canvas id="map" width="500" height="500" role="img" aria-label="植被指数地图"></canvas></div>
         <div id="indexBelow"><div class="colorbar"><span id="scaleMin">低</span><div class="ramp-wrap"><div class="ramp" id="indexRamp"></div><span id="zeroMarker" class="zero-marker" hidden>0</span></div><span id="scaleMax">高</span></div>
           <p class="footnote scale-note">所有指数地图及自定义公式共用 −1～1 色带：低于 −1 或高于 1 的值仅在地图上截断显示，统计值保持原值。</p>
           <div class="view-choice" role="group" aria-label="地图显示"><label><input type="radio" name="view" value="observed" checked> 原始影像</label><label><input type="radio" name="view" value="scenario"> 情景结果</label></div>
@@ -58,8 +60,8 @@
         <p id="rgbInfo" class="footnote" hidden>输入波段组合。</p>
       </section>
     </div>
-    <details class="method"><summary>公式与数据说明</summary><div><p>地图由原始文件中的 B2、B3、B4、B5、B6、B7、B8、B8A、B11、B12 十个波段计算。输入影像作地表反射率参考；分母为零或运算无效的像元留空。</p><p>额外 AOD 和水汽柱增量均为 0 时，情景波段直接等于输入波段。调整参数后，网页用 6SV1.1 辐射传输模型计算相对于参考大气的反射率变化，并叠加到输入波段。6S 使用 Sentinel-2A MSI 波段响应、城市型气溶胶或生物质燃烧烟雾；参考大气为 AOD 0、水汽柱 0.5 cm，滑块显示相对此值的水汽增量。模型在 AOD 和水汽节点间插值，输入值超出 0～1 的像元仅在大气变化量计算中截到此范围。RGB 和指数使用同一组情景波段。</p><p>代表性几何条件为夏季太阳天顶角 25°、卫星天底观测、地面海拔 20 m，臭氧柱为 0.3 cm·atm。它们并非这份合成影像的逐景观测值。整幅图使用相同的大气条件；“茂盛程度”和生长阶段仍是对原始 NDVI &gt; 0.35 像元的经验情景。高 AOD 下地表被遮蔽时，指数难以用于判读植被。</p><p>模型参考 <a href="https://salsa.umd.edu/files/6S/6S_Manual_Part_1.pdf" target="_blank" rel="noreferrer">6S 用户手册</a>；波段与辅助层参考 <a href="https://sentinels.copernicus.eu/sentinel-data-access/sentinel-products/sentinel-2-data-products/collection-1-level-2a" target="_blank" rel="noreferrer">Copernicus Sentinel-2 L2A 文档</a>。</p></div></details>
+    <details class="method"><summary>公式与数据说明</summary><div><p>地图由原始文件中的 B2、B3、B4、B5、B6、B7、B8、B8A、B11、B12 十个波段计算。紫金山影像取 2026 年 6–8 月 Sentinel-2 L2A，按 SCL 去除云和阴影后逐像元中值合成，20 m 分辨率、20 × 20 km；<a href="assets/zijin-provenance.json">查看合成影像来源记录</a>。输入影像作地表反射率参考；分母为零或运算无效的像元留空。</p><p>额外 AOD 和水汽柱增量均为 0 时，情景波段直接等于输入波段。调整参数后，网页用 6SV1.1 辐射传输模型计算相对于参考大气的反射率变化，并叠加到输入波段。6S 使用 Sentinel-2A MSI 波段响应、城市型气溶胶或生物质燃烧烟雾；参考大气为 AOD 0、水汽柱 0.5 cm，滑块显示相对此值的水汽增量。模型在 AOD 和水汽节点间插值，输入值超出 0～1 的像元仅在大气变化量计算中截到此范围。RGB 和指数使用同一组情景波段。</p><p>代表性几何条件为夏季太阳天顶角 25°、卫星天底观测、地面海拔 20 m，臭氧柱为 0.3 cm·atm。它们并非这份合成影像的逐景观测值。整幅图使用相同的大气条件；“茂盛程度”和生长阶段仍是对原始 NDVI &gt; 0.35 像元的经验情景。高 AOD 下地表被遮蔽时，指数难以用于判读植被。</p><p>模型参考 <a href="https://salsa.umd.edu/files/6S/6S_Manual_Part_1.pdf" target="_blank" rel="noreferrer">6S 用户手册</a>；波段与辅助层参考 <a href="https://sentinels.copernicus.eu/sentinel-data-access/sentinel-products/sentinel-2-data-products/collection-1-level-2a" target="_blank" rel="noreferrer">Copernicus Sentinel-2 L2A 文档</a>。</p></div></details>
   </main>
-  <footer class="wrap">数据：NUIST_Sentinel2_Reflectance.tif · 所有公式计算均在浏览器本地完成</footer>
+  <footer class="wrap">数据：<span id="sourceName">正在读取影像…</span> · 所有公式计算均在浏览器本地完成</footer>
 </body>
 </html>

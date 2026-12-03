@@ -2,7 +2,13 @@
 
 Interactive, browser-only vegetation index calculator for a user-supplied 10.02 km × 10.02 km Sentinel-2 reflectance composite around Nanjing University of Information Science & Technology.
 
-The page includes preset and custom band formulas, aerosol and water-vapour scenarios, RGB band combinations, a shared index colour scale, and original/scenario distribution curves. The input is a 10-band reflectance composite. Its acquisition times, solar/view geometry, AOT, and water-vapour fields are not in the TIFF.
+The page includes preset and custom band formulas, aerosol and water-vapour scenarios, RGB band combinations, a shared index colour scale, and original/scenario distribution curves. Visitors can switch between the original NUIST composite and a 20 km × 20 km composite centered on Zijin Mountain. The NUIST input is a 10-band reflectance composite. Its acquisition times, solar/view geometry, AOT, and water-vapour fields are not in the TIFF.
+
+## Zijin Mountain composite
+
+The default RGB view uses a 20 m, 1000 × 1000 pixel Sentinel-2 L2A surface-reflectance composite centered near 118.84222°E, 32.06833°N. The center is the approximate midpoint of published bounds for Zijin Mountain. The 2026 June–August scenes were retrieved from the Microsoft Planetary Computer `sentinel-2-l2a` collection. Scenes with at least 5% valid pixels in the image window were selected after masking Scene Classification Layer classes other than 2, 4, 5, and 6; duplicate processing versions of the same acquisition were deduplicated. The ten MSI bands were converted from source DN values with the verified product metadata offset (`(DN − 1000) / 10000`), resampled to the shared 20 m grid, and combined using a per-pixel median. Source scene IDs and image bounds are in `assets/zijin-provenance.json`.
+
+`assets/zijin-bands-f32.bin` stores the ten reflectance bands in float32 band-major order. The separate downloadable map PNG has an internal north arrow and a scale bar; the interactive web map has neither. The atmospheric lookup uses the Sentinel-2A band response for both regions, while the Zijin composite contains Sentinel-2A/B/C acquisitions.
 
 ## Atmospheric forward model
 
